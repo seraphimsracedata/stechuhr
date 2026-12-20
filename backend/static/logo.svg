@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" role="img" aria-label="Stechuhr">
+  <!-- Platzhalter-Logo: durch das eigene Logo ersetzen (gleicher Dateiname) -->
+  <circle cx="28" cy="28" r="22" fill="none" stroke="#ff7a1a" stroke-width="4"/>
+  <path d="M28 14v14l9 6" fill="none" stroke="#ff2d55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="37" font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="700" fill="#ff7a1a">Stechuhr</text>
+</svg>

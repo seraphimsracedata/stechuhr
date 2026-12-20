@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titel %}Wer ist da?{% endblock %}
+{% block inhalt %}
+{% if not leitung %}<meta http-equiv="refresh" content="60">{% endif %}
+<section class="karte" style="max-width:40rem;margin:0 auto"><h2>Wer ist da?</h2>
+  <p class="leer" style="margin:0 0 .4rem">Stand {{ jetzt }} Uhr · {{ n_da }} vor Ort · {{ n_extern }} extern · {{ aktuell|length - n_da - n_extern }} nicht da</p>
+  <ul class="liste">
+  {% for m, s in aktuell %}<li><span class="links">{% if leitung %}<a href="{{ url_for('start', ma=m.id) }}">{{ m.name }}</a>{% else %}{{ m.name }}{% endif %}</span>
+    <span><span class="marke {{ 'ok' if s == 'Anwesend' else 'extern' if s in extern }}">{{ s }}</span>
+    {% if leitung %}<form class="inline" method="post" action="{{ url_for('status_setzen') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="ma_id" value="{{ m.id }}">
+      <select class="status-wahl" name="status" aria-label="Anwesenheit von {{ m.name }} ändern" onchange="this.form.submit()">
+        <option value="" selected disabled>ändern …</option>{% for st in status_liste %}<option>{{ st }}</option>{% endfor %}
+      </select><noscript><button class="knopf klein">OK</button></noscript></form>{% endif %}</span></li>
+  {% else %}<li class="leer">Noch keine Mitarbeiter angelegt.</li>{% endfor %}
+  </ul>
+  <p class="leer" style="margin-top:.6rem;font-size:.85rem">Die Seite aktualisiert sich jede Minute.{% if leitung %} Eine Änderung gilt ab sofort und braucht keine Bestätigung.{% endif %}</p>
+</section>
+{% if leitung %}<script>
+  // Neu laden wie bei den anderen, aber nicht, während gerade ein Status ausgewählt wird
+  setInterval(()=>{ if (!document.activeElement || document.activeElement.tagName !== 'SELECT') location.reload(); }, 60000);
+</script>{% endif %}
+{% endblock %}

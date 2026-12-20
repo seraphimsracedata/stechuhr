@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "_schulplan.html" import schulplan %}
+{% block inhalt %}
+{% if fremd %}<p class="meldung">Ansicht von {{ ziel.name }} · <a href="{{ url_for('start') }}">zur eigenen Übersicht</a></p>{% endif %}
+<div class="raster">
+
+<div class="spalte">
+  <section class="karte"><h2>Mitarbeiter</h2>
+    <dl class="daten">
+      <dt>Name</dt><dd>{{ ziel.name }}</dd>
+      <dt>UID</dt><dd>{{ ziel.rfid_uid or '–' }}</dd>
+      <dt>Ausbilder und Casemanager</dt><dd>{{ ziel.ausbilder or '–' }}</dd>
+      <dt>Ausbildungsgruppe</dt><dd>{{ ziel.gruppe or '–' }}</dd>
+      <dt>Berufsschule</dt><dd>{% for t, bis in schultage|dictsort %}{{ wochentage[t] }} {{ 'bis ' ~ bis.strftime('%H:%M') if bis else 'ganztags' }}{{ ', ' if not loop.last }}{% else %}–{% endfor %}</dd>
+      <dt>Anwesenheit</dt><dd><span class="marke {{ 'ok' if status_ziel == 'Anwesend' else 'extern' if status_ziel in extern }}">{{ status_ziel }}</span></dd>
+    </dl>
+    {% if fremd and leitung and (ich.rolle == 'admin' or ziel.rolle == 'ma') %}
+    <form method="post" action="{{ url_for('ma_entfernen', i=ziel.id) }}" onsubmit="return confirm('Mitarbeiter wirklich terminieren? Login und Karte werden gesperrt.')">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="knopf hell">Mitarbeiter terminieren</button>
+    </form>{% endif %}
+  </section>
+
+  <section class="karte"><h2>Zeitkonto</h2>
+    <dl class="daten">
+      <dt>Heute gearbeitet</dt><dd>{{ heute_ist|hm }} Std.</dd>
+      <dt>Diesen Monat</dt><dd>{{ monat.ist|hm }} Std.</dd>
+      <dt>Arbeitszeit</dt><dd>7:30 bis {{ soll_tag|feierabend }} Uhr · {{ soll_tag|hm }} Std.</dd>
+      <dt>Freitag</dt><dd>7:30 bis {{ freitag|feierabend }} Uhr · {{ freitag|hm }} Std.</dd>
+    </dl>
+    <form method="get" action="{{ url_for('bericht') }}">
+      {% if fremd %}<input type="hidden" name="ma" value="{{ ziel.id }}">{% endif %}
+      <div class="zeile2">
+        <div><label for="bv">Von (bis zu 12 Monate zurück)</label><input id="bv" type="date" name="von" value="{{ monatsanfang }}" min="{{ von_min }}" max="{{ heute }}"></div>
+        <div><label for="bb">Bis</label><input id="bb" type="date" name="bis" value="{{ heute }}" max="{{ heute }}"></div>
+      </div>
+      {% if leitung %}<button class="knopf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg> Bericht drucken</button>
+      {% else %}<button class="knopf">Meine Zeiten ansehen</button>{% endif %}
+    </form>
+  </section>
+
+  {% if leitung %}
+  <section class="karte"><h2>Stundenplan Berufsschule</h2>
+    {% if ziel.gruppe %}
+    <form method="post" action="{{ url_for('stundenplan_speichern') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="gruppe" value="{{ ziel.gruppe }}">
+      <label for="sp">Gruppe {{ ziel.gruppe }}</label><textarea id="sp" name="inhalt">{{ plan }}</textarea>
+      {{ schulplan('d', schultage) }}
+      <button class="knopf">Stundenplan speichern</button>
+    </form>
+    {% else %}<p class="leer">Diesem Mitarbeiter ist noch keine Ausbildungsgruppe zugeordnet.{% if ich.rolle == 'admin' %} Alle Stundenpläne findest du unter <a href="{{ url_for('admin') }}">Verwaltung</a>.{% endif %}</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+
+<div class="spalte">
+  <section class="karte"><h2>Überstundenkonto</h2>
+    <div class="ueber">
+      <dl class="daten" style="flex:1">
+        <dt>Gearbeitet gesamt</dt><dd>{{ gesamt.ist|hm }} Std.</dd>
+        <dt>Soll gesamt</dt><dd>{{ gesamt.soll|hm }} Std.</dd>
+        <dt>Überstunden</dt><dd>{{ gesamt.saldo|hm(true) }} Std.</dd>
+        <dt>Dadurch freie Tage</dt><dd>{{ freie_tage }}</dd>
+      </dl>
+      <div class="kreis {{ 'minus' if gesamt.saldo < 0 }}"><span>Überstunden</span><b>{{ gesamt.saldo|hm(true) }}</b></div>
+    </div>
+    {% if ziel.konto_ab %}<p class="leer" style="font-size:.85rem">Konto auf 0 gesetzt, gezählt wird ab {{ ziel.konto_ab|datum }}.</p>{% endif %}
+    {% if ich.rolle == 'admin' %}
+    <form method="post" action="{{ url_for('konto_null', i=ziel.id) }}" onsubmit="return (event.submitter && event.submitter.value === 'rueckgaengig') || confirm('Überstundenkonto wirklich auf 0 setzen? Die Stempel bleiben in den Berichten erhalten.')">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="kab">Konto auf 0 setzen, neu zählen ab</label>
+      <input id="kab" type="date" name="ab" value="{{ heute }}" max="{{ morgen }}">
+      <button class="knopf hell" name="aktion" value="null">Stunden auf 0 setzen</button>
+      {% if ziel.konto_ab %}<button class="knopf klein hell" name="aktion" value="rueckgaengig">Rückgängig</button>{% endif %}
+    </form>{% endif %}
+  </section>
+
+  <section class="karte"><h2>Geplante Abwesenheit</h2>
+    {% if abwesenheiten %}<ul class="liste">
+      {% for a in abwesenheiten %}<li><span><span class="links">{{ a.name }}</span><br>{{ a.art }}</span>
+        <span>{{ a.von|datum }}{% if a.bis != a.von %} – {{ a.bis|datum }}{% endif %}
+        {% if leitung %}<form class="inline" method="post" action="{{ url_for('abwesenheit_loeschen', i=a.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="knopf klein hell" aria-label="Eintrag löschen">×</button></form>{% endif %}</span></li>{% endfor %}
+    </ul>{% else %}<p class="leer">Keine geplanten Abwesenheiten.</p>{% endif %}
+    {% if leitung %}
+    <form method="post" action="{{ url_for('abwesenheit_neu') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="am">Mitarbeiter</label>
+      <select id="am" name="ma_id">{% for m in ma_liste %}<option value="{{ m.id }}" {{ 'selected' if m.id == ziel.id }}>{{ m.name }}</option>{% endfor %}</select>
+      <label for="aa">Art (z. B. Schulung, Praktikum)</label><input id="aa" name="art" maxlength="40" required>
+      <div class="zeile2"><div><label for="av">Von</label><input id="av" type="date" name="von" required></div>
+      <div><label for="ab">Bis</label><input id="ab" type="date" name="bis" required></div></div>
+      <button class="knopf">Abwesenheit eintragen</button>
+    </form>{% endif %}
+  </section>
+</div>
+
+<div class="spalte">
+  <section class="karte"><h2>Anwesenheit</h2>
+    <p class="uhr" id="uhr">{{ jetzt }}</p>
+    <form method="post" action="{{ url_for('status_setzen') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if fremd %}<input type="hidden" name="ma_id" value="{{ ziel.id }}">{% endif %}
+      <div class="zeile2">
+        <div><label for="sd">Datum</label><input id="sd" type="date" name="datum" value="{{ heute }}"></div>
+        <div><label for="sz">Anwesenheit ab wann</label><input id="sz" type="time" name="zeit" value="{{ jetzt }}"></div>
+      </div>
+      <label for="ss">Anwesenheit</label>
+      <select id="ss" name="status">{% for s in status_liste %}<option {{ 'selected' if s == status_ziel }}>{{ s }}</option>{% endfor %}</select>
+      <button class="knopf">Speichern</button>
+      <p class="leer" style="margin-top:.6rem;font-size:.85rem">Home Office, Termine, Schule, Praktikum, Krank und zurückliegende Zeiten bestätigt der Ausbilder oder Admin.</p>
+    </form>
+    {% if meine_offenen %}<h3>Wartet auf Bestätigung</h3><ul class="liste">
+      {% for o in meine_offenen %}<li><span>{{ o.status }}</span><span>{{ o.datum|datum }}, ab {{ o.ab_zeit|tz }}</span></li>{% endfor %}
+    </ul>{% endif %}
+  </section>
+
+  <section class="karte"><h2>Arbeitszeit nachtragen</h2>
+    <form method="post" action="{{ url_for('zeit_nachtragen') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if fremd %}<input type="hidden" name="ma_id" value="{{ ziel.id }}">{% endif %}
+      <label for="nd">Datum</label><input id="nd" type="date" name="datum" max="{{ heute }}" required>
+      <div class="zeile2">
+        <div><label for="nk">Kommen</label><input id="nk" type="time" name="kommen" required></div>
+        <div><label for="ng">Gehen</label><input id="ng" type="time" name="gehen" required></div>
+      </div>
+      <button class="knopf">Nachtragen</button>
+      <p class="leer" style="margin-top:.6rem;font-size:.85rem">Für Tage, an denen du da warst, aber nicht stempeln konntest. Ausbilder oder Admin bestätigen den Eintrag.</p>
+    </form>
+    {% if meine_nachtraege %}<h3>Wartet auf Bestätigung</h3><ul class="liste">
+      {% for n in meine_nachtraege %}<li><span>{{ n.kommen|wt }}, {{ n.kommen|datum }}</span><span>{{ n.kommen|uhr }} – {{ n.gehen|uhr }}</span></li>{% endfor %}
+    </ul>{% endif %}
+  </section>
+
+  {% if offen or zeit_offen %}
+  <section class="karte"><h2>Nachträge bestätigen</h2><ul class="liste">
+    {% for n in zeit_offen %}<li><span><span class="links">{{ n.name }}</span><br>Arbeitszeit am {{ n.kommen|datum }}, {{ n.kommen|uhr }} – {{ n.gehen|uhr }}</span>
+      <form class="inline" method="post" action="{{ url_for('zeit_nachtrag_bestaetigen', i=n.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="knopf klein" name="aktion" value="ok">Bestätigen</button>
+        <button class="knopf klein hell" name="aktion" value="ablehnen">Ablehnen</button></form></li>{% endfor %}
+    {% for o in offen %}<li><span><span class="links">{{ o.name }}</span><br>{{ o.status }} am {{ o.datum|datum }}, ab {{ o.ab_zeit|tz }}</span>
+      <form class="inline" method="post" action="{{ url_for('status_bestaetigen', i=o.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="knopf klein" name="aktion" value="ok">Bestätigen</button>
+        <button class="knopf klein hell" name="aktion" value="ablehnen">Ablehnen</button></form></li>{% endfor %}
+  </ul></section>
+  {% endif %}
+
+</div>
+
+</div>
+<script>
+  const u=document.getElementById('uhr');
+  setInterval(()=>{u.textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+</script>
+{% endblock %}

@@ -1,0 +1,151 @@
+/* Stechuhr v2 – Neon-Look: schwarz mit leuchtendem Orange/Rot, heller Modus umschaltbar.
+   Layout: Kopfleiste aus Glas, darunter 3-spaltiges Kartenraster (Glaskarten mit Neon-Rand). */
+:root{
+  color-scheme:dark;
+  --bg:#060508; --bg-2:#120a0c;
+  --glas:rgba(22,16,20,.72); --glas-feld:rgba(255,255,255,.05);
+  --text:#f3ece8; --grau:#a89a94; --linie:rgba(255,122,26,.18);
+  --neon:#ff7a1a; --neon-2:#ff2d55; --neon-glow:rgba(255,122,26,.55);
+  --gruen:#3dff8f; --gruen-bg:rgba(61,255,143,.12);
+  --gelb:#ffd23f; --gelb-bg:rgba(255,210,63,.12);
+  --rot:#ff4d6a;
+  --nebel-1:rgba(255,106,0,.22); --nebel-2:rgba(255,30,80,.16);
+  --schatten:0 10px 40px rgba(0,0,0,.55);
+  --f-titel:"Unbounded","Segoe UI",system-ui,sans-serif;
+  --f-text:"Outfit","Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f7f4f1; --bg-2:#fff3ea;
+  --glas:rgba(255,255,255,.78); --glas-feld:rgba(0,0,0,.035);
+  --text:#1d1714; --grau:#6f625c; --linie:rgba(214,90,10,.18);
+  --neon:#e25f0e; --neon-2:#cc1f3d; --neon-glow:rgba(226,95,14,.25);
+  --gruen:#13824a; --gruen-bg:#def3e7;
+  --gelb:#8a5a00; --gelb-bg:#fbefd3;
+  --rot:#c41e3a;
+  --nebel-1:rgba(255,140,60,.18); --nebel-2:rgba(255,60,100,.10);
+  --schatten:0 8px 28px rgba(80,40,10,.10);
+}
+
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.5 var(--f-text);color:var(--text);
+  background:radial-gradient(140% 110% at 50% 0%,var(--bg-2) 0%,var(--bg) 60%);background-attachment:fixed}
+/* leuchtende Nebel im Hintergrund */
+body::before,body::after{content:"";position:fixed;z-index:-1;width:46rem;height:46rem;border-radius:50%;filter:blur(70px);pointer-events:none}
+body::before{top:-18rem;left:-12rem;background:radial-gradient(circle,var(--nebel-1),transparent 65%);animation:nebel1 22s ease-in-out infinite}
+body::after{bottom:-20rem;right:-14rem;background:radial-gradient(circle,var(--nebel-2),transparent 65%);animation:nebel2 26s ease-in-out infinite}
+@keyframes nebel1{50%{transform:translate(12%,10%) scale(1.15)}}
+@keyframes nebel2{50%{transform:translate(-10%,-8%) scale(1.1)}}
+
+a{color:var(--neon)}
+h1,h2{font-family:var(--f-titel);text-wrap:balance}
+
+/* Kopf */
+.kopf{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  padding:.5rem 1.25rem;background:var(--glas);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--linie)}
+.kopf::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--neon),var(--neon-2),transparent);box-shadow:0 0 14px var(--neon-glow)}
+.kopf h1{margin:0;font-size:1.15rem;font-weight:600;letter-spacing:.04em;
+  background:linear-gradient(90deg,var(--text),var(--neon));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kopf nav{display:flex;align-items:center;gap:.4rem 1.1rem;flex-wrap:wrap;font-size:.95rem}
+.kopf nav a{color:var(--text);text-decoration:none;opacity:.8;transition:opacity .2s,text-shadow .2s,color .2s}
+.kopf nav a:hover,.kopf nav a.aktiv{opacity:1;color:var(--neon);text-shadow:0 0 12px var(--neon-glow)}
+.kopf nav span{color:var(--grau)}
+.kopf nav button{background:none;border:1px solid var(--linie);color:var(--text);border-radius:99px;padding:.2rem .8rem;font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.kopf nav button:hover{border-color:var(--neon);box-shadow:0 0 12px var(--neon-glow)}
+.thema{width:2.1rem;height:2.1rem;padding:0!important;display:grid;place-items:center;font-size:1rem}
+.logo{display:block}
+.logo img{height:4.4rem;display:block;filter:drop-shadow(0 0 10px var(--neon-glow))}
+
+main{max-width:1400px;margin:auto;padding:1.4rem 1.25rem 3rem}
+.meldung{background:var(--glas);border:1px solid var(--neon);border-radius:12px;padding:.7rem 1rem;margin:0 0 1rem;box-shadow:0 0 16px var(--neon-glow)}
+
+.raster{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;align-items:start}
+.spalte{display:flex;flex-direction:column;gap:1.1rem;min-width:0}
+@media(max-width:1000px){.raster{grid-template-columns:1fr}}
+
+/* Glaskarten mit Neon-Rand */
+.karte{position:relative;background:var(--glas);backdrop-filter:blur(14px) saturate(140%);border-radius:18px;padding:1.1rem 1.2rem;
+  box-shadow:var(--schatten);animation:karteRein .5s ease both}
+.karte::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,var(--neon),transparent 35%,transparent 65%,var(--neon-2));background-size:200% 200%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:randfluss 12s linear infinite}
+@keyframes randfluss{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}
+@keyframes karteRein{from{transform:translateY(8px)}to{transform:none}}
+.karte h2{margin:0 0 .8rem;font-size:.95rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--neon);text-shadow:0 0 14px var(--neon-glow)}
+.karte h3{margin:1rem 0 .4rem;font-size:.95rem}
+
+.daten{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;margin:0}
+.daten dt{color:var(--grau)}.daten dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+
+.marke{display:inline-block;padding:.08rem .65rem;border-radius:99px;background:var(--glas-feld);border:1px solid var(--linie);color:var(--grau);font-weight:600;font-size:.88rem;white-space:nowrap}
+.marke.ok{background:var(--gruen-bg);border-color:var(--gruen);color:var(--gruen);box-shadow:0 0 10px var(--gruen-bg)}
+.marke.extern{background:var(--gelb-bg);border-color:var(--gelb);color:var(--gelb)}
+
+/* Überstunden-Kreis */
+.ueber{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.kreis{flex:none;width:8.5rem;height:8.5rem;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1.2;
+  border:2px solid var(--neon);box-shadow:0 0 22px var(--neon-glow),inset 0 0 18px var(--neon-glow)}
+.kreis span{font-size:.78rem;color:var(--grau)}
+.kreis b{font:600 1.45rem var(--f-titel);font-variant-numeric:tabular-nums;color:var(--neon);text-shadow:0 0 12px var(--neon-glow)}
+.kreis.minus{border-color:var(--rot);box-shadow:0 0 22px rgba(255,77,106,.45),inset 0 0 18px rgba(255,77,106,.35)}
+.kreis.minus b{color:var(--rot)}
+
+.uhr{font:600 2.3rem var(--f-titel);font-variant-numeric:tabular-nums;margin:0 0 .3rem;color:var(--text);text-shadow:0 0 18px var(--neon-glow)}
+
+/* Formulare */
+label{display:block;font-size:.85rem;color:var(--grau);margin:.65rem 0 .2rem}
+input,select,textarea{width:100%;font:inherit;color:var(--text);padding:.5rem .65rem;background:var(--glas-feld);border:1px solid var(--linie);border-radius:10px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 3px var(--neon-glow)}
+select option{background:var(--bg);color:var(--text)}
+textarea{min-height:9rem}
+.knopf{display:inline-flex;align-items:center;gap:.45rem;margin-top:.9rem;padding:.55rem 1.15rem;border:0;border-radius:99px;cursor:pointer;text-decoration:none;
+  font:600 .95rem var(--f-text);color:#160a04;background:linear-gradient(90deg,var(--neon),var(--neon-2));
+  box-shadow:0 0 16px var(--neon-glow);transition:transform .15s,box-shadow .2s}
+.knopf:hover{transform:translateY(-1px);box-shadow:0 0 26px var(--neon-glow)}
+:root[data-theme="light"] .knopf{color:#fff}
+.knopf.hell{background:transparent;color:var(--neon);border:1px solid var(--neon);box-shadow:none}
+.knopf.hell:hover{box-shadow:0 0 14px var(--neon-glow)}
+.knopf.klein{margin:0;padding:.18rem .7rem;font-size:.82rem}
+.knopf:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+
+/* Listen und Tabellen */
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--linie)}
+.liste li:last-child{border:0}
+.liste .links{font-weight:600}
+.liste a{color:var(--text);text-decoration:none}.liste a:hover{color:var(--neon)}
+.leer{color:var(--grau);margin:0}
+.zeile2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.inline{display:inline;margin:0}
+.status-wahl{width:auto;margin-left:.4rem;padding:.18rem .5rem;font-size:.82rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--linie);text-align:left;vertical-align:top}
+thead th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--grau);font-weight:600}
+tfoot th{color:var(--neon)}
+td.z,th.z{text-align:right;white-space:nowrap}
+.tabelle-wrap{overflow-x:auto}
+.login{max-width:25rem;margin:4rem auto}
+.schnell{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.admin-zeile{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem;align-items:end;padding:.9rem 0;border-bottom:1px solid var(--linie)}
+.admin-zeile label{margin:0 0 .1rem}
+.admin-zeile .haken{display:flex;align-items:center;gap:.4rem;margin:0 0 .5rem}.haken input{width:auto;accent-color:var(--neon)}
+.tage{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.4rem .8rem}
+.tag-zeile{display:grid;grid-template-columns:3.4rem 1fr;align-items:center;gap:.4rem}
+.tage .haken{display:flex;align-items:center;gap:.35rem;margin:0;color:var(--text);font-size:.95rem}
+.tage input[type=time]{padding:.3rem .45rem}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Druck: immer hell, ohne Effekte */
+.print-kopf{display:none}
+@media print{
+  :root{color-scheme:light;--text:#000;--grau:#444;--linie:#bbb;--neon:#000;--glas:#fff}
+  .kopf,.keine-druck,.meldung{display:none!important}
+  html,body{background:#fff!important}body::before,body::after,.karte::before{display:none}
+  .karte{border:0;padding:0;box-shadow:none;backdrop-filter:none;background:#fff}
+  .karte h2{text-shadow:none;color:#000}
+  .print-kopf{display:block}
+  .mabericht{page-break-inside:avoid;margin-bottom:1.5rem}
+  th,td{font-size:11pt}
+}

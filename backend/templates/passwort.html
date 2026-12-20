@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titel %}Passwort ändern{% endblock %}
+{% block inhalt %}
+<section class="karte login"><h2>{% if erstes %}Eigenes Passwort festlegen{% else %}Passwort ändern{% endif %}</h2>
+{% if erstes %}<p>Du hast dich mit dem Standardpasswort angemeldet. Bitte lege jetzt ein eigenes Passwort fest.</p>{% endif %}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="a">Aktuelles Passwort</label><input id="a" name="alt" type="password" autocomplete="current-password" required>
+  <label for="n">Neues Passwort (mindestens 8 Zeichen)</label><input id="n" name="neu" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="w">Neues Passwort wiederholen</label><input id="w" name="wdh" type="password" autocomplete="new-password" minlength="8" required>
+  <button class="knopf">Passwort speichern</button>
+</form></section>
+{% endblock %}

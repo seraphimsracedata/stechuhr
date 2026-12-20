@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titel %}Zeiterfassung{% endblock %} – Stechuhr</title>
+<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Unbounded:wght@500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="kopf">
+  <h1>Zeiterfassung</h1>
+  <nav>
+    {% if ich %}
+      <span>{{ ich.name }}</span>
+      <a href="{{ url_for('start') }}" class="{{ 'aktiv' if request.endpoint == 'start' }}">Übersicht</a>
+      <a href="{{ url_for('anwesenheit') }}" class="{{ 'aktiv' if request.endpoint == 'anwesenheit' }}">Wer ist da?</a>
+      <a href="{{ url_for('bericht') }}" class="{{ 'aktiv' if request.endpoint == 'bericht' }}">{{ 'Bericht' if ich.rolle in ('ausbilder', 'admin') else 'Meine Zeiten' }}</a>
+      {% if ich.rolle in ('ausbilder', 'admin') %}<a href="{{ url_for('admin') }}" class="{{ 'aktiv' if request.endpoint == 'admin' }}">Verwaltung</a>{% endif %}
+      <a href="{{ url_for('passwort') }}" class="{{ 'aktiv' if request.endpoint == 'passwort' }}">Passwort ändern</a>
+      <form class="inline" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Abmelden</button></form>
+    {% endif %}
+    <button type="button" id="thema" class="thema" aria-label="Zwischen dunklem und hellem Modus wechseln" title="Hell / Dunkel">☀</button>
+    <a class="logo" href="{{ url_for('start') if ich else url_for('login') }}" title="Zur Übersicht"><img src="{{ url_for('static', filename='logo.svg') }}" alt="Logo"></a>
+  </nav>
+</header>
+<main>
+{% for m in get_flashed_messages() %}<p class="meldung" role="status">{{ m }}</p>{% endfor %}
+{% block inhalt %}{% endblock %}
+</main>
+<script>
+(function(){
+  var root=document.documentElement, b=document.getElementById("thema");
+  function zeige(){ b.textContent = root.dataset.theme === "light" ? "☾" : "☀"; }
+  b.addEventListener("click", function(){
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try{ localStorage.setItem("thema", root.dataset.theme); }catch(e){}
+    zeige();
+  });
+  zeige();
+})();
+</script>
+</body></html>

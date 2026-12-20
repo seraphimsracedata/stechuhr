@@ -1,0 +1,13 @@
+{# Feste Berufsschultage einer Gruppe: Haken je Wochentag + Schulende (leer = ganzer Tag) #}
+{% macro schulplan(praefix, plan) %}
+<label>Feste Berufsschultage und Schulende (leer = ganzer Tag)</label>
+<div class="tage">
+  {% for t in range(5) %}
+  <div class="tag-zeile">
+    <label class="haken" for="{{ praefix }}_st{{ t }}"><input type="checkbox" id="{{ praefix }}_st{{ t }}" name="schultag" value="{{ t }}" {{ 'checked' if t in plan }}> {{ ['Mo', 'Di', 'Mi', 'Do', 'Fr'][t] }}</label>
+    <input type="time" id="{{ praefix }}_bis{{ t }}" name="schule_bis_{{ t }}" aria-label="Schulende {{ ['Mo', 'Di', 'Mi', 'Do', 'Fr'][t] }}" value="{{ plan[t].strftime('%H:%M') if plan.get(t) }}">
+  </div>
+  {% endfor %}
+</div>
+<p class="leer" style="font-size:.82rem;margin-top:.3rem">Die Schulzeit ab 7:30 zählt als Arbeitszeit. Wer danach einstempelt, bekommt die Zeit dazu.</p>
+{% endmacro %}

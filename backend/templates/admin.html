@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_schulplan.html" import schulplan %}
+{% block titel %}Verwaltung{% endblock %}
+{% block inhalt %}
+<section class="karte"><h2>Mitarbeiter verwalten</h2>
+<p class="leer">Neue Mitarbeiter bekommen das Standardpasswort und legen beim ersten Login ein eigenes fest. Passwörter sind hier nicht einsehbar und nicht änderbar. Ein Zurücksetzen geht nur im Datenbank-Terminal.{% if ich.rolle != 'admin' %} Als Ausbilder siehst und bearbeitest du nur Mitarbeiter, Rollen vergibt der Admin.{% endif %}</p>
+<p class="leer" style="margin-top:.4rem">Eine geänderte Arbeitszeit gilt erst ab dem gewählten Datum. Tage davor werden weiter mit der alten Arbeitszeit gerechnet.</p>
+{% macro zeile(m) %}
+<form class="admin-zeile" method="post" action="{{ url_for('admin_ma') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if m %}<input type="hidden" name="id" value="{{ m.id }}">{% endif %}
+  <div><label>Name (Nachname, Vorname)</label><input name="name" value="{{ m.name if m }}" required></div>
+  <div><label>Login</label><input name="login" value="{{ m.login or '' if m }}" required></div>
+  <div><label>UID (RFID)</label><input name="rfid_uid" value="{{ m.rfid_uid or '' if m }}"></div>
+  {% if ich.rolle == 'admin' %}<div><label>Rolle</label><select name="rolle">{% for r in rollen %}<option value="{{ r }}" {{ 'selected' if m and m.rolle == r }}>{{ {'ma':'Mitarbeiter','ausbilder':'Ausbilder','admin':'Admin'}[r] }}</option>{% endfor %}</select></div>
+  {% else %}<input type="hidden" name="rolle" value="ma">{% endif %}
+  <div><label>Ausbilder / Casemanager</label><input name="ausbilder" value="{{ m.ausbilder or '' if m }}"></div>
+  <div><label>Ausbildungsgruppe</label><input name="gruppe" value="{{ m.gruppe or '' if m }}"></div>
+  <div><label>Arbeitszeit (7:30 bis …)</label><select name="soll">{% for s in soll_auswahl %}<option value="{{ s }}" {{ 'selected' if (m and m.soll_stunden_tag|float == s) or (not m and s == 8) }}>bis {{ s|feierabend }} Uhr · {{ s|hm }} Std.{{ ' (voll)' if s == 8 else ' (verkürzt)' }}</option>{% endfor %}</select></div>
+  {% if m %}<div><label>Änderung der Arbeitszeit gilt ab</label><input type="date" name="soll_ab" value="{{ heute }}">
+    {% set v = verlauf.get(m.id, []) %}{% if v|length > 1 %}<span class="leer" style="font-size:.78rem">{% for ab, s in v[1:] %}ab {{ ab|datum }}: bis {{ s|feierabend }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}</div>{% endif %}
+  <div><label class="haken"><input type="checkbox" name="aktiv" {{ 'checked' if not m or m.aktiv }}> aktiv</label><button class="knopf" style="margin:0">{{ 'Speichern' if m else 'Anlegen' }}</button></div>
+</form>
+{% endmacro %}
+<h3>Neuer Mitarbeiter</h3>{{ zeile(none) }}
+<h3>Bestehende Mitarbeiter</h3>{% for m in liste %}{{ zeile(m) }}
+{% if m.aktiv and m.id != ich.id %}<form method="post" action="{{ url_for('ma_entfernen', i=m.id) }}" onsubmit="return confirm('Mitarbeiter wirklich terminieren? Login und Karte werden gesperrt.')" style="margin:-.4rem 0 1rem">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><button class="knopf klein hell">{{ m.name }} terminieren</button></form>{% endif %}
+{% endfor %}
+</section>
+
+<section class="karte" style="margin-top:1rem"><h2>Stundenpläne Berufsschule</h2>
+{% for gruppe, inhalt in plaene %}
+<form method="post" action="{{ url_for('stundenplan_speichern') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="gruppe" value="{{ gruppe }}">
+  <label for="sp{{ loop.index }}">Gruppe {{ gruppe }}</label><textarea id="sp{{ loop.index }}" name="inhalt">{{ inhalt }}</textarea>
+  {{ schulplan('g' ~ loop.index, schultage.get(gruppe, {})) }}
+  <button class="knopf">Stundenplan speichern</button>
+</form>
+{% endfor %}
+<h3>Neue Gruppe</h3>
+<form method="post" action="{{ url_for('stundenplan_speichern') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="spg">Ausbildungsgruppe</label><input id="spg" name="gruppe" maxlength="60" required>
+  <label for="spn">Stundenplan</label><textarea id="spn" name="inhalt"></textarea>
+  {{ schulplan('neu', {}) }}
+  <button class="knopf">Stundenplan speichern</button>
+</form>
+</section>
+{% endblock %}

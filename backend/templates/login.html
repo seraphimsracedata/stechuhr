@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titel %}Anmelden{% endblock %}
+{% block inhalt %}
+<section class="karte login"><h2>Anmelden</h2>
+<form method="post">
+  <label for="l">Login</label><input id="l" name="login" autocomplete="username" autofocus required>
+  <label for="p">Passwort</label><input id="p" name="passwort" type="password" autocomplete="current-password" required>
+  <button class="knopf">Anmelden</button>
+</form>
+<p class="leer" style="margin-top:1rem">Passwort vergessen? Wende dich an die IT. Es kann nur im Datenbank-Terminal zurückgesetzt werden.</p>
+</section>
+{% endblock %}

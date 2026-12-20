@@ -1,0 +1,27 @@
+# Zugangsdaten
+.env
+*.env
+!.env.example
+start_stechuhr.cmd
+*.json
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Datenbank-Sicherungen und Exporte (enthalten personenbezogene Daten)
+*.sql.bak
+*_sicherung*.sql
+*_daten*.sql
+*.xlsx
+
+# Pakete für den Server
+*.zip
+*.tar.gz
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini
