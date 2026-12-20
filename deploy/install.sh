@@ -4,7 +4,7 @@
 # Dienst "stechuhr" wie in der README einrichten. Dann den Ordner backend/ als stechuhr_v2/ in eine
 # ZIP packen (stechuhr_v2_<datum>.zip) und neben dieses Skript legen.
 # Aufruf im Ordner mit diesem Skript und der ZIP:   sudo bash install.sh
-# Macht: DB-Sicherung, Dateien nach /opt/stechuhr_v2, Python-Pakete, schema.sql, eigener DB-Benutzer,
+# Macht: DB-Sicherung, Dateien nach /opt/stechuhr_v2, Python-Pakete, Datenbank-Erweiterung, eigener DB-Benutzer,
 # Logins/Admin festlegen, Dienst "stechuhr" auf v2 umstellen (gleicher Port wie v1).
 set -euo pipefail
 
@@ -15,12 +15,15 @@ PORT=5000                      # Port von v1, den der ESP32 benutzt
 HIER="$(cd "$(dirname "$0")" && pwd)"
 ZIP="$(ls -1 "$HIER"/stechuhr_v2_*.zip 2>/dev/null | sort | tail -n1 || true)"
 STEMPEL="$(date +%F_%H%M)"
+SCHEMA="$HIER/../datenbank/02_erweiterung_v2.sql"          # aus dem Repo (deploy/../datenbank)
+[ -f "$SCHEMA" ] || SCHEMA="$HIER/02_erweiterung_v2.sql"     # oder neben dieses Skript gelegt
 
 schritt() { echo; echo "==> $*"; }
 fehler()  { echo; echo "FEHLER: $*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || fehler "Bitte mit sudo starten:  sudo bash install.sh"
 [ -n "$ZIP" ] || fehler "Keine stechuhr_v2_*.zip neben diesem Skript gefunden."
+[ -f "$SCHEMA" ] || fehler "02_erweiterung_v2.sql nicht gefunden (Repo-Ordner datenbank/ oder neben dem Skript)."
 command -v mariadb >/dev/null || fehler "mariadb nicht gefunden."
 python3 -c "import venv, ensurepip" 2>/dev/null || fehler "python3-venv fehlt. Erst ausführen:  sudo apt install python3-venv"
 
@@ -46,8 +49,8 @@ schritt "Python-Pakete installieren (braucht Internet)"
 python3 -m venv "$ZIEL/venv"
 "$ZIEL/venv/bin/pip" install --quiet -r "$ZIEL/requirements.txt"
 
-schritt "Datenbank erweitern (schema.sql, löscht nichts)"
-mariadb stechuhr < "$ZIEL/schema.sql"
+schritt "Datenbank erweitern (02_erweiterung_v2.sql, löscht nichts)"
+mariadb stechuhr < "$SCHEMA"
 
 schritt "Eigenen DB-Benutzer und Zugangsdatei anlegen"
 if [ -f "$ENVDATEI" ]; then

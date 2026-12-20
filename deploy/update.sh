@@ -13,12 +13,15 @@ PORT=5000
 HIER="$(cd "$(dirname "$0")" && pwd)"
 ZIP="$(ls -1 "$HIER"/stechuhr_v2_*.zip 2>/dev/null | sort | tail -n1 || true)"
 STEMPEL="$(date +%F_%H%M%S)"
+SCHEMA="$HIER/../datenbank/02_erweiterung_v2.sql"          # aus dem Repo (deploy/../datenbank)
+[ -f "$SCHEMA" ] || SCHEMA="$HIER/02_erweiterung_v2.sql"     # oder neben dieses Skript gelegt
 
 schritt() { echo; echo "==> $*"; }
 fehler()  { echo; echo "FEHLER: $*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || fehler "Bitte mit sudo starten:  sudo bash update.sh"
 [ -n "$ZIP" ] || fehler "stechuhr_v2_*.zip fehlt im Ordner $HIER"
+[ -f "$SCHEMA" ] || fehler "02_erweiterung_v2.sql nicht gefunden (Repo-Ordner datenbank/ oder neben dem Skript)."
 [ -f "$ENVDATEI" ] || fehler "$ENVDATEI fehlt – Version 2 ist auf diesem Server noch nicht installiert."
 [ -f "$ZIEL/app.py" ] || fehler "$ZIEL/app.py fehlt – Version 2 ist auf diesem Server noch nicht installiert."
 systemctl cat "$DIENST" >/dev/null 2>&1 || fehler "Dienst '$DIENST' nicht gefunden."
@@ -55,8 +58,8 @@ zurueck() {
   systemctl start "$DIENST" || true
 }
 
-schritt "Datenbank erweitern (schema.sql, löscht nichts)"
-mariadb stechuhr < "$ZIEL/schema.sql" || { zurueck; fehler "schema.sql fehlgeschlagen – alter Stand wiederhergestellt."; }
+schritt "Datenbank erweitern (02_erweiterung_v2.sql, löscht nichts)"
+mariadb stechuhr < "$SCHEMA" || { zurueck; fehler "Datenbank-Erweiterung fehlgeschlagen – alter Stand wiederhergestellt."; }
 
 schritt "Dienst starten"
 systemctl start "$DIENST"
