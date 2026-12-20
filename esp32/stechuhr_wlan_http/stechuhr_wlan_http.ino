@@ -18,7 +18,7 @@
 // ---------- Hier anpassen ----------
 const char* WLAN_NAME     = "DEIN_WLAN_NAME";
 const char* WLAN_PASSWORT = "DEIN_WLAN_PASSWORT";
-const char* SERVER_URL    = "http://SERVER-IP:5000/api/stempeln";
+const char* SERVER_URL    = "http://xxxxx:5000/api/stempeln";
 // -----------------------------------
 
 #define SS_PIN  5

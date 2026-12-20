@@ -112,7 +112,7 @@ def soll_fuer(verlauf, basis, d):
 
 
 def schultage_laden():
-    """Feste Berufsschultage je Ausbildungsgruppe: {"FISI-24": {"0": "13:15", "3": ""}} (0 = Montag,
+    """Feste Berufsschultage je Ausbildungsgruppe: {"xxxxx": {"0": "13:15", "3": ""}} (0 = Montag,
     Uhrzeit = Schulende, leer = ganzer Tag)."""
     r = q("SELECT wert FROM einstellungen WHERE schluessel='schultage'", one=True)
     try:

@@ -48,19 +48,13 @@ MFRC522 rfid(SS_PIN, RST_PIN);
 
 #define ETH_CS 15
 
-byte mac[] = {
-  0xDE,
-  0xAD,
-  0xBE,
-  0xEF,
-  0xFE,
-  0xED
-};
+// MAC-Adresse des W5500 eintragen (6 Bytes)
+byte mac[] = { xxxxx };
 
-// Beispielwerte – an das eigene Netz anpassen (feste IP des Terminals, Gateway)
-IPAddress ip(192, 168, 1, 69);
-IPAddress gateway(192, 168, 1, 1);
-IPAddress subnet(255, 255, 255, 0);
+// An das eigene Netz anpassen: feste IP des Terminals, Gateway, Subnetzmaske (je vier Zahlen mit Komma)
+IPAddress ip(xxxxx);
+IPAddress gateway(xxxxx);
+IPAddress subnet(xxxxx);
 
 
 // =====================================================
@@ -71,7 +65,8 @@ EthernetUDP udp;
 
 const unsigned int localPort = 8888;
 
-IPAddress ntpServer(162, 159, 200, 1);
+// IP-Adresse des NTP-Servers eintragen (vier Zahlen mit Komma)
+IPAddress ntpServer(xxxxx);
 
 byte packetBuffer[48];
 
@@ -88,79 +83,78 @@ unsigned long ntpMillis = 0;
 // PERSONEN / UID-ZUORDNUNG
 // =====================================================
 
-// Karten-UID (wie im seriellen Monitor angezeigt) und Anzeigename eintragen,
-// z. B. String uid1 = "a1:b2:c3:d4";  String name1 = "M.Muster";
-String uid1 = "00:00:00:00";
-String name1 = "Mitarbeiter 1";
+// Karten-UID (wie im seriellen Monitor angezeigt) und Namen eintragen
+String uid1 = "xxxxx";
+String name1 = "[Voller Name]";
 
-String uid2 = "00:00:00:00";
-String name2 = "Mitarbeiter 2";
+String uid2 = "xxxxx";
+String name2 = "[Voller Name]";
 
-String uid3 = "00:00:00:00";
-String name3 = "Mitarbeiter 3";
+String uid3 = "xxxxx";
+String name3 = "[Voller Name]";
 
-String uid4 = "00:00:00:00";
-String name4 = "Mitarbeiter 4";
+String uid4 = "xxxxx";
+String name4 = "[Voller Name]";
 
-String uid5 = "00:00:00:00";
-String name5 = "Mitarbeiter 5";
+String uid5 = "xxxxx";
+String name5 = "[Voller Name]";
 
-String uid6 = "00:00:00:00";
-String name6 = "Mitarbeiter 6";
+String uid6 = "xxxxx";
+String name6 = "[Voller Name]";
 
-String uid7 = "00:00:00:00";
-String name7 = "Mitarbeiter 7";
+String uid7 = "xxxxx";
+String name7 = "[Voller Name]";
 
-String uid8 = "00:00:00:00";
-String name8 = "Mitarbeiter 8";
+String uid8 = "xxxxx";
+String name8 = "[Voller Name]";
 
-String uid9 = "00:00:00:00";
-String name9 = "Mitarbeiter 9";
+String uid9 = "xxxxx";
+String name9 = "[Voller Name]";
 
-String uid10 = "00:00:00:00";
-String name10 = "Mitarbeiter 10";
+String uid10 = "xxxxx";
+String name10 = "[Voller Name]";
 
-String uid11 = "00:00:00:00";
-String name11 = "Mitarbeiter 11";
+String uid11 = "xxxxx";
+String name11 = "[Voller Name]";
 
-String uid12 = "00:00:00:00";
-String name12 = "Mitarbeiter 12";
+String uid12 = "xxxxx";
+String name12 = "[Voller Name]";
 
-String uid13 = "00:00:00:00";
-String name13 = "Mitarbeiter 13";
+String uid13 = "xxxxx";
+String name13 = "[Voller Name]";
 
-String uid14 = "00:00:00:00";
-String name14 = "Mitarbeiter 14";
+String uid14 = "xxxxx";
+String name14 = "[Voller Name]";
 
-String uid15 = "00:00:00:00";
-String name15 = "Mitarbeiter 15";
+String uid15 = "xxxxx";
+String name15 = "[Voller Name]";
 
-String uid16 = "00:00:00:00";
-String name16 = "Mitarbeiter 16";
+String uid16 = "xxxxx";
+String name16 = "[Voller Name]";
 
-String uid17 = "00:00:00:00";
-String name17 = "Mitarbeiter 17";
+String uid17 = "xxxxx";
+String name17 = "[Voller Name]";
 
-String uid18 = "00:00:00:00";
-String name18 = "Mitarbeiter 18";
+String uid18 = "xxxxx";
+String name18 = "[Voller Name]";
 
-String uid19 = "00:00:00:00";
-String name19 = "Mitarbeiter 19";
+String uid19 = "xxxxx";
+String name19 = "[Voller Name]";
 
-String uid20 = "00:00:00:00";
-String name20 = "Mitarbeiter 20";
+String uid20 = "xxxxx";
+String name20 = "[Voller Name]";
 
-String uid21 = "00:00:00:00";
-String name21 = "Mitarbeiter 21";
+String uid21 = "xxxxx";
+String name21 = "[Voller Name]";
 
-String uid22 = "00:00:00:00";
-String name22 = "Mitarbeiter 22";
+String uid22 = "xxxxx";
+String name22 = "[Voller Name]";
 
-String uid23 = "00:00:00:00";
-String name23 = "Mitarbeiter 23";
+String uid23 = "xxxxx";
+String name23 = "[Voller Name]";
 
-String uid24 = "00:00:00:00";
-String name24 = "Mitarbeiter 24";
+String uid24 = "xxxxx";
+String name24 = "[Voller Name]";
 
 
 // =====================================================

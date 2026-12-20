@@ -97,6 +97,9 @@ RC522 an **3,3 V**, nicht an 5 V. Benötigte Bibliotheken: MFRC522, Ethernet, Ad
 > Die Anbindung an `/api/stempeln` gibt es schon in `stechuhr_wlan_http`; für die LAN-Variante steht sie noch aus.
 > Die Karten-UID muss in der Datenbank im gleichen Format stehen, in dem der Sketch sie sendet.
 
+**Platzhalter:** Vor dem Hochladen auf den ESP32 alle `xxxxx` (Karten-UIDs, MAC, IP-Adressen) und
+`[Voller Name]` durch die eigenen Werte ersetzen. Vorher lässt sich der Sketch nicht kompilieren.
+
 ---
 
 ## Installation (Linux-Server, z. B. Linux Mint)
@@ -166,7 +169,7 @@ venv\Scripts\waitress-serve --listen=127.0.0.1:5000 app:app
 Stempeln ohne Hardware testen (zweimal ausführen = Kommen, dann Gehen):
 
 ```bash
-curl -X POST http://localhost:5000/api/stempeln -H "Content-Type: application/json" -d '{"uid":"KARTEN-ID"}'
+curl -X POST http://localhost:5000/api/stempeln -H "Content-Type: application/json" -d '{"uid":"xxxxx"}'
 ```
 
 ---
@@ -178,7 +181,7 @@ curl -X POST http://localhost:5000/api/stempeln -H "Content-Type: application/js
 UPDATE mitarbeiter
    SET pw_hash = (SELECT wert FROM einstellungen WHERE schluessel = 'standard_pw_hash'),
        muss_pw_aendern = 1
- WHERE login = 'nachname.vorname';
+ WHERE name = '[Voller Name]';
 ```
 
 Die Person meldet sich danach mit dem Startpasswort an und muss sofort ein neues setzen.
